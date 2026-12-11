@@ -1,4 +1,74 @@
 package org.example.service;
 
+import org.example.models.Cita;
+import org.example.models.Cliente;
+import org.example.repositories.CitaRepository;
+import org.example.repositories.ClienteRepository;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+
+import java.util.List;
+
 public class HibernateService {
+
+    private final SessionFactory sf;
+    private final ClienteRepository clienteRepo;
+    private final CitaRepository citaRepo;
+
+    public HibernateService(SessionFactory sf, ClienteRepository clienteRepo,
+                            CitaRepository citaRepo) {
+        this.sf = sf;
+        this.clienteRepo = clienteRepo;
+        this.citaRepo = citaRepo;
+    }
+
+    /**
+     * H6. Guarda un cliente nuevo junto con sus citas en una sola operación
+     * (persist del cliente + CascadeType.PERSIST en sus citas).
+     * Devuelve el cliente guardado, ya con su id.
+     */
+    public Cliente guardarClienteConCitas(Cliente cliente, List<Cita> citas) {
+        // 1. Validación
+        if (cliente == null) {
+            throw new IllegalArgumentException("El cliente es obligatorio");
+        }
+        if (cliente.getId() != null) {
+            throw new IllegalArgumentException("El cliente debe ser nuevo (sin id)");
+        }
+        if (cliente.getNombre() == null) {
+            throw new IllegalArgumentException("El nombre del cliente es obligatorio");
+        }
+        if (cliente.getTipo() == null) {
+            throw new IllegalArgumentException("El tipo del cliente es obligatorio");
+        }
+        if (cliente.getPersonaContacto() == null) {
+            throw new IllegalArgumentException("La persona de contacto es obligatoria");
+        }
+        if (citas == null) {
+            throw new IllegalArgumentException("La lista de citas es obligatoria (puede estar vacía)");
+        }
+        for (Cita cita : citas) {
+            if (cita.getFecha() == null) {
+                throw new IllegalArgumentException("La fecha de la cita es obligatoria");
+            }
+            if (cita.getImporte() == null) {
+                throw new IllegalArgumentException("El importe de la cita es obligatorio");
+            }
+        }
+        // 2. Relacionar los dos lados
+        for (Cita cita : citas) {
+            cita.setCliente(cliente);
+            cliente.getCitas().add(cita);
+        }
+        // 3. Transacción
+        Transaction tx = sf.getCurrentSession().beginTransaction();
+        try {
+            clienteRepo.save(cliente);
+            tx.commit();
+            return cliente;
+        } catch (RuntimeException e) {
+            tx.rollback();
+            throw e;
+        }
+    }
 }

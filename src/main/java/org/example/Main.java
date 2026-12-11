@@ -1,8 +1,14 @@
 package org.example;
 
 import org.example.json.ClienteJson;
+import org.example.models.Cita;
+import org.example.models.Cliente;
+import org.example.repositories.CitaRepository;
+import org.example.repositories.ClienteRepository;
 import org.example.service.FicherosService;
+import org.example.service.HibernateService;
 import org.example.service.JdbcService;
+import org.hibernate.SessionFactory;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -48,5 +54,37 @@ public class Main {
         for (Integer id : facturacion.keySet()) {
             IO.println("  Cliente id " + id + ": " + facturacion.get(id));
         }
+
+        // ===================== HIBERNATE =====================
+        SessionFactory sf = SessionFactoryProvider.getSessionFactory();
+        IO.println("Hibernate arrancado: entidades validadas contra la BD");
+        HibernateService hibernateService = new HibernateService(sf,
+                new ClienteRepository(sf), new CitaRepository(sf));
+
+        // ===================== H6 =====================
+        Cliente clienteNuevo = new Cliente();
+        clienteNuevo.setNombre("Talleres Ruiz");
+        clienteNuevo.setTipo("Empresa");
+        clienteNuevo.setFechaAlta(LocalDate.now());
+        clienteNuevo.setPersonaContacto("Pedro Ruiz");
+        clienteNuevo.setTelefonoContacto("611222333");
+        clienteNuevo.setUltimaCita(LocalDate.of(2026, 12, 20));
+
+        Cita cita1 = new Cita();
+        cita1.setFecha(LocalDate.of(2026, 11, 3));
+        cita1.setMotivo("Cambio de aceite");
+        cita1.setImporte(new BigDecimal("90.00"));
+
+        Cita cita2 = new Cita();
+        cita2.setFecha(LocalDate.of(2026, 12, 20));
+        cita2.setMotivo("Revisión de embrague");
+        cita2.setImporte(new BigDecimal("560.00"));
+
+        Cliente clienteGuardado = hibernateService.guardarClienteConCitas(clienteNuevo, List.of(cita1, cita2));
+        IO.println("H6 - Cliente guardado con id " + clienteGuardado.getId() + ": "
+                + clienteGuardado.getNombre() + ", citas: " + clienteGuardado.getCitas().size());
+
+        // Cerrar la SessionFactory al terminar
+        sf.close();
     }
 }
