@@ -7,6 +7,7 @@ import org.example.service.JdbcService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 public class Main {
     static void main() {
@@ -40,5 +41,12 @@ public class Main {
         boolean registradaInexistente = jdbcService.registrarCita(-1, LocalDate.of(2026, 12, 15),
                 "Revisión de frenos", new BigDecimal("120.00"));
         IO.println("H4 - Cita registrada (cliente inexistente): " + registradaInexistente);
+
+        // ===================== H5 =====================
+        Map<Integer, BigDecimal> facturacion = jdbcService.facturacionPorCliente();
+        IO.println("H5 - Facturación por cliente:");
+        for (Integer id : facturacion.keySet()) {
+            IO.println("  Cliente id " + id + ": " + facturacion.get(id));
+        }
     }
 }

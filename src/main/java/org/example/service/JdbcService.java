@@ -13,7 +13,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class JdbcService {
 
@@ -151,6 +153,25 @@ public class JdbcService {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    /**
+     * H5. Importe total facturado por cada cliente, identificado por su id.
+     * Los clientes sin citas no aparecen en el mapa.
+     */
+    public Map<Integer, BigDecimal> facturacionPorCliente() {
+        String sql = "select cita.cliente_id, sum(cita.importe) from cita group by cita.cliente_id";
+        Map<Integer, BigDecimal> facturacion = new HashMap<>();
+        try (Connection conn = DriverManager.getConnection(URL, USUARIO, PASSWORD);
+             PreparedStatement pst = conn.prepareStatement(sql);
+             ResultSet rs = pst.executeQuery()) {
+            while (rs.next()) {
+                facturacion.put(rs.getInt(1), rs.getBigDecimal(2));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return facturacion;
     }
 
     /**
