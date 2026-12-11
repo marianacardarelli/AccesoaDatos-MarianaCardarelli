@@ -2,7 +2,9 @@ package org.example;
 
 import org.example.json.ClienteJson;
 import org.example.service.FicherosService;
+import org.example.service.JdbcService;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -22,5 +24,21 @@ public class Main {
         IO.println("H2 - Generado agenda_2026-02-18.txt");
         ficherosService.generarAgenda(clientes, LocalDate.of(2025, 3, 5), "agenda_2025-03-05.txt");
         IO.println("H2 - Generado agenda_2025-03-05.txt (día sin citas)");
+
+        // ===================== H3 =====================
+        JdbcService jdbcService = new JdbcService();
+        int insertados = jdbcService.importarClientes(clientes);
+        IO.println("H3 - Primera importación, clientes insertados: " + insertados);
+        int insertadosSegunda = jdbcService.importarClientes(clientes);
+        IO.println("H3 - Segunda importación, clientes insertados: " + insertadosSegunda);
+
+        // ===================== H4 =====================
+        Integer idLara = jdbcService.buscarIdClientePorNombre("Transportes Lara");
+        boolean registrada = jdbcService.registrarCita(idLara, LocalDate.of(2026, 12, 15),
+                "Revisión de frenos", new BigDecimal("120.00"));
+        IO.println("H4 - Cita registrada (cliente existente): " + registrada);
+        boolean registradaInexistente = jdbcService.registrarCita(-1, LocalDate.of(2026, 12, 15),
+                "Revisión de frenos", new BigDecimal("120.00"));
+        IO.println("H4 - Cita registrada (cliente inexistente): " + registradaInexistente);
     }
 }
