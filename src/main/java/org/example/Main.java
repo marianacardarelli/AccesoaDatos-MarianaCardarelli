@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class Main {
     static void main() {
@@ -83,6 +84,20 @@ public class Main {
         Cliente clienteGuardado = hibernateService.guardarClienteConCitas(clienteNuevo, List.of(cita1, cita2));
         IO.println("H6 - Cliente guardado con id " + clienteGuardado.getId() + ": "
                 + clienteGuardado.getNombre() + ", citas: " + clienteGuardado.getCitas().size());
+
+        // ===================== H7 =====================
+        Optional<Cliente> ficha = hibernateService.buscarFichaCompleta(clienteGuardado.getId());
+        if (ficha.isPresent()) {
+            Cliente c = ficha.get();
+            IO.println("H7 - Ficha de " + c.getNombre() + " (" + c.getTipo() + "), contacto: "
+                    + c.getPersonaContacto() + ", tel: " + c.getTelefonoContacto()
+                    + ", última cita: " + c.getUltimaCita());
+            for (Cita cita : c.getCitas()) {
+                IO.println("  " + cita.getFecha() + " - " + cita.getMotivo() + " - " + cita.getImporte());
+            }
+        }
+        Optional<Cliente> fichaInexistente = hibernateService.buscarFichaCompleta(-1);
+        IO.println("H7 - Cliente -1 encontrado: " + fichaInexistente.isPresent());
 
         // Cerrar la SessionFactory al terminar
         sf.close();

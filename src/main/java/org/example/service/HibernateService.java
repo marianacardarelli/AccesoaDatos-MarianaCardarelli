@@ -8,6 +8,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
 import java.util.List;
+import java.util.Optional;
 
 public class HibernateService {
 
@@ -64,6 +65,27 @@ public class HibernateService {
         Transaction tx = sf.getCurrentSession().beginTransaction();
         try {
             clienteRepo.save(cliente);
+            tx.commit();
+            return cliente;
+        } catch (RuntimeException e) {
+            tx.rollback();
+            throw e;
+        }
+    }
+
+    /**
+     * H7. Ficha completa de un cliente con todas sus citas (cargadas por EAGER).
+     * Optional vacío si el cliente no existe.
+     */
+    public Optional<Cliente> buscarFichaCompleta(Integer idCliente) {
+        // 1. Validación
+        if (idCliente == null) {
+            throw new IllegalArgumentException("El id del cliente es obligatorio");
+        }
+        // 2. Transacción
+        Transaction tx = sf.getCurrentSession().beginTransaction();
+        try {
+            Optional<Cliente> cliente = clienteRepo.findByID(idCliente);
             tx.commit();
             return cliente;
         } catch (RuntimeException e) {
