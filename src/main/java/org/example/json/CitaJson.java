@@ -1,4 +1,12 @@
 package org.example.json;
 
-public class CitaJson {
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+public record CitaJson(
+        Integer id,
+        LocalDate fecha,
+        String motivo,
+        BigDecimal importe
+) {
 }
