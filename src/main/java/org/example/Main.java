@@ -99,6 +99,22 @@ public class Main {
         Optional<Cliente> fichaInexistente = hibernateService.buscarFichaCompleta(-1);
         IO.println("H7 - Cliente -1 encontrado: " + fichaInexistente.isPresent());
 
+        // ===================== H8 =====================
+        boolean movida = hibernateService.moverCita(cita1.getId(), idLara);
+        IO.println("H8 - Cita movida: " + movida);
+        Optional<Cliente> fichaRuiz = hibernateService.buscarFichaCompleta(clienteGuardado.getId());
+        if (fichaRuiz.isPresent()) {
+            IO.println("H8 - " + fichaRuiz.get().getNombre() + " ahora tiene "
+                    + fichaRuiz.get().getCitas().size() + " cita(s)");
+        }
+        Optional<Cliente> fichaLara = hibernateService.buscarFichaCompleta(idLara);
+        if (fichaLara.isPresent()) {
+            IO.println("H8 - " + fichaLara.get().getNombre() + " ahora tiene "
+                    + fichaLara.get().getCitas().size() + " cita(s)");
+        }
+        boolean movidaInexistente = hibernateService.moverCita(-1, idLara);
+        IO.println("H8 - Mover cita inexistente: " + movidaInexistente);
+
         // Cerrar la SessionFactory al terminar
         sf.close();
     }

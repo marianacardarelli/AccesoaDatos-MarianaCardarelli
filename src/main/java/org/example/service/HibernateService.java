@@ -93,4 +93,45 @@ public class HibernateService {
             throw e;
         }
     }
+
+    /**
+     * H8. Pasa una cita al cliente de destino, conservando fecha, motivo e importe.
+     * Devuelve false (sin cambiar nada) si la cita o el cliente no existen,
+     * o si la cita ya pertenece a ese cliente.
+     */
+    public boolean moverCita(Integer idCita, Integer idClienteDestino) {
+        // 1. Validación
+        if (idCita == null) {
+            throw new IllegalArgumentException("El id de la cita es obligatorio");
+        }
+        if (idClienteDestino == null) {
+            throw new IllegalArgumentException("El id del cliente de destino es obligatorio");
+        }
+        // 2. Transacción
+        Transaction tx = sf.getCurrentSession().beginTransaction();
+        try {
+            Optional<Cita> optCita = citaRepo.findByID(idCita);
+            Optional<Cliente> optDestino = clienteRepo.findByID(idClienteDestino);
+            if (optCita.isEmpty() || optDestino.isEmpty()) {
+                tx.commit();
+                return false;
+            }
+            Cita cita = optCita.get();
+            Cliente destino = optDestino.get();
+            Cliente origen = cita.getCliente();
+            if (origen.getId().equals(destino.getId())) {
+                tx.commit();
+                return false;
+            }
+            // Actualizar los dos lados de la relación (dirty checking en el commit)
+            origen.getCitas().removeIf(c -> c.getId().equals(idCita));
+            cita.setCliente(destino);
+            destino.getCitas().add(cita);
+            tx.commit();
+            return true;
+        } catch (RuntimeException e) {
+            tx.rollback();
+            throw e;
+        }
+    }
 }
