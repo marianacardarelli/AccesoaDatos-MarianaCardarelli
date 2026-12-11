@@ -7,6 +7,7 @@ import org.example.repositories.ClienteRepository;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -129,6 +130,27 @@ public class HibernateService {
             destino.getCitas().add(cita);
             tx.commit();
             return true;
+        } catch (RuntimeException e) {
+            tx.rollback();
+            throw e;
+        }
+    }
+
+    /**
+     * H9. Citas cuyo importe supera el mínimo indicado, de mayor a menor importe.
+     * Cada cita trae su cliente cargado (EAGER). Lista vacía si no hay ninguna.
+     */
+    public List<Cita> citasCaras(BigDecimal importeMinimo) {
+        // 1. Validación
+        if (importeMinimo == null || importeMinimo.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("El importe mínimo es obligatorio y no puede ser negativo");
+        }
+        // 2. Transacción
+        Transaction tx = sf.getCurrentSession().beginTransaction();
+        try {
+            List<Cita> citas = citaRepo.findImporteMayorQue(importeMinimo);
+            tx.commit();
+            return citas;
         } catch (RuntimeException e) {
             tx.rollback();
             throw e;

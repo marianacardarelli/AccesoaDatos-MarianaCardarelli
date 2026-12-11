@@ -3,6 +3,7 @@ package org.example.repositories;
 import org.example.models.Cita;
 import org.hibernate.SessionFactory;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -59,5 +60,20 @@ public class CitaRepository implements Repository<Cita, Integer> {
     public void delete(Cita entity) {
         this.sessionFactory.getCurrentSession()
                 .remove(entity);
+    }
+
+    /**
+     * Citas con importe mayor que el indicado, de mayor a menor importe.
+     * Requiere una transacción activa.
+     */
+    public List<Cita> findImporteMayorQue(BigDecimal minimo) {
+        return this.sessionFactory.getCurrentSession()
+                .createQuery("""
+                        FROM Cita c
+                        WHERE c.importe > :minimo
+                        ORDER BY c.importe DESC
+                        """, Cita.class)
+                .setParameter("minimo", minimo)
+                .getResultList();
     }
 }

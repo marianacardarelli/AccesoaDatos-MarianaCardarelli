@@ -115,6 +115,17 @@ public class Main {
         boolean movidaInexistente = hibernateService.moverCita(-1, idLara);
         IO.println("H8 - Mover cita inexistente: " + movidaInexistente);
 
+        // ===================== H9 =====================
+        List<Cita> caras = hibernateService.citasCaras(new BigDecimal("400"));
+        IO.println("H9 - Citas con importe mayor que 400:");
+        for (Cita cita : caras) {
+            IO.println("  " + cita.getFecha() + " - " + cita.getMotivo() + " - " + cita.getImporte()
+                    + " - " + cita.getCliente().getNombre()
+                    + " (" + cita.getCliente().getPersonaContacto() + ")");
+        }
+        List<Cita> ningunaCara = hibernateService.citasCaras(new BigDecimal("10000"));
+        IO.println("H9 - Citas con importe mayor que 10000: " + ningunaCara.size());
+
         // Cerrar la SessionFactory al terminar
         sf.close();
     }
